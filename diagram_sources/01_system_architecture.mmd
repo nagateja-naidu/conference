@@ -1,0 +1,47 @@
+flowchart TB
+    subgraph TOP["1. User & Live Media Layer (Separate from AI)"]
+        direction LR
+        P1["Participants\n(Mic · Camera)"]
+        FE["Next.js Web App\n(React · Tailwind)"]
+        WRTC["WebRTC Peer-to-Peer\nLive Audio & Video\n(Direct Media Path)"]
+        P1 --> FE
+        FE <-->|"Direct Audio/Video"| WRTC
+    end
+
+    subgraph MID["2. FastAPI Backend (Port 8000)"]
+        direction LR
+        RM["Room Manager\n(Create / Join)"]
+        DB[("SQLite DB\nrooms table")]
+        WSS["WebSocket Hub\nSignaling · Chat · Captions"]
+        STT["Speech-to-Text API\nFaster-Whisper (tiny, int8)"]
+        RM <-->|"sqlite3"| DB
+    end
+
+    subgraph BOT["3. AI Translation & Voice Cloning Layer"]
+        direction LR
+        TR["Translation Service (Port 8001)\nIndicTrans2 (English <-> Telugu)"]
+        VC["Voice Cloning (Standalone)\nHima-TTS (.wav -> .safetensors)"]
+        TTS["Telugu TTS (Standalone)\nHima-TTS ONNX -> .wav"]
+        TR -.->|"Planned"| VC -.->|"Profile"| TTS
+    end
+
+    FE -->|"REST API"| RM
+    FE <-->|"WebSocket"| WSS
+    FE -->|"HTTP 3s Audio"| STT
+    STT -->|"HTTP Text"| TR
+    TR -->|"Captions"| FE
+    TTS -.->|"Planned Audio"| FE
+
+    style TOP fill:#F7F8FA,stroke:#8C96A4,stroke-width:1.5px,color:#1F2937
+    style MID fill:#F7F8FA,stroke:#8C96A4,stroke-width:1.5px,color:#1F2937
+    style BOT fill:#FDFBF5,stroke:#8A6D3B,stroke-width:1.5px,stroke-dasharray:5 4,color:#1F2937
+
+    classDef focal fill:#1B365D,stroke:#1B365D,stroke-width:2px,color:#FFFFFF
+    classDef planned fill:#FFFFFF,stroke:#8A6D3B,stroke-width:1.5px,stroke-dasharray:5 4,color:#1F2937
+    classDef media fill:#E8EEF5,stroke:#2F5597,stroke-width:1.5px,color:#1B365D
+    classDef standard fill:#FFFFFF,stroke:#333333,stroke-width:1.5px,color:#1F2937
+
+    class STT,TR focal
+    class VC,TTS planned
+    class WRTC media
+    class P1,FE,RM,WSS,DB standard

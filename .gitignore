@@ -1,0 +1,27 @@
+@'
+# Python virtual environments
+.venv/
+.venv-backend/
+.venv-voiceclone/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Environment variables
+.env
+
+# Node modules
+node_modules/
+
+# Next.js
+.next/
+'@ | Set-Content -Encoding utf8 .gitignore
+# AI model weights and audio
+*.onnx
+*.safetensors
+*.wav
+
+# Local database
+*.db

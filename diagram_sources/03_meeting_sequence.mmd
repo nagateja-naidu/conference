@@ -1,0 +1,21 @@
+sequenceDiagram
+    autonumber
+    actor User as User
+    participant FE as Next.js UI
+    participant API as FastAPI + SQLite
+    participant WS as WebSocket Hub
+    participant Peer as Remote Peer (WebRTC)
+
+    User->>FE: Create or Join Room
+    FE->>API: POST /api/rooms or /join
+    API-->>FE: Room ID + Token
+    FE->>WS: Connect WebSocket
+    WS-->>FE: Participant List
+    FE->>Peer: WebRTC Signal (via WS)
+    Peer-->>FE: Direct Audio & Video
+    loop Every 3s (Live Translate ON)
+        FE->>API: Send 3s Audio Chunk
+        API-->>FE: Text + Translation
+        FE->>WS: Broadcast Caption
+        WS-->>Peer: Show Caption
+    end

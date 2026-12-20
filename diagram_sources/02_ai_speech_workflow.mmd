@@ -1,0 +1,32 @@
+flowchart TB
+    subgraph IMP["Implemented Live Caption Pipeline"]
+        direction TB
+        S1["1. User Speaks into Mic"]
+        S2["2. Browser Records 3s Audio Chunk"]
+        S3["3. Send Audio to FastAPI Backend"]
+        S4["4. Speech-to-Text (Faster-Whisper)"]
+        S5["5. Translate En <-> Te (IndicTrans2)"]
+        S6["6. Show Captions & Share via WebSocket"]
+        S1 --> S2 --> S3 --> S4 --> S5 --> S6
+    end
+
+    subgraph PLN["Standalone Tested · Integration Planned"]
+        direction TB
+        S7["7. Extract Voice Profile\n(Hima-TTS: .wav -> .safetensors)"]
+        S8["8. Generate Cloned Speech\n(Hima-TTS ONNX -> .wav)"]
+        S9["9. Play Cloned Voice in Meeting\n(Planned)"]
+        S7 -.-> S8 -.-> S9
+    end
+
+    S5 -.->|"Planned Next Step"| S7
+
+    style IMP fill:#F7F8FA,stroke:#2F5597,stroke-width:1.5px,color:#1F2937
+    style PLN fill:#FDFBF5,stroke:#8A6D3B,stroke-width:1.5px,stroke-dasharray:5 4,color:#1F2937
+
+    classDef implemented fill:#FFFFFF,stroke:#333333,stroke-width:1.5px,color:#1F2937
+    classDef focal fill:#1B365D,stroke:#1B365D,stroke-width:2px,color:#FFFFFF
+    classDef planned fill:#FFFFFF,stroke:#8A6D3B,stroke-width:1.5px,stroke-dasharray:5 4,color:#1F2937
+
+    class S1,S2,S3,S6 implemented
+    class S4,S5 focal
+    class S7,S8,S9 planned

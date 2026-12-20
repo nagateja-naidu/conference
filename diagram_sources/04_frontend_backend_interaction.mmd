@@ -1,0 +1,20 @@
+flowchart LR
+    FE["Next.js Frontend"]
+    REST["Room API\n(/api/rooms)"]
+    WS["WebSocket Hub\n(/ws/rooms)"]
+    SPEECH["Speech API\n(/api/speech)"]
+    DB[("SQLite DB")]
+    TRANS["Translation API\n(Port 8001)"]
+
+    FE -->|"REST JSON"| REST
+    REST <-->|"sqlite3"| DB
+    FE <-->|"Live Events"| WS
+    FE -->|"3s Audio"| SPEECH
+    SPEECH -->|"Text"| TRANS
+    TRANS -->|"Translated"| SPEECH
+    SPEECH -->|"Captions"| FE
+
+    classDef focal fill:#1B365D,stroke:#1B365D,stroke-width:2px,color:#FFFFFF
+    classDef standard fill:#FFFFFF,stroke:#333333,stroke-width:1.5px,color:#1F2937
+    class FE,REST,WS,DB standard
+    class SPEECH,TRANS focal
